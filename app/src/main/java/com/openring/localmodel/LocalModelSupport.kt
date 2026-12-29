@@ -37,6 +37,6 @@ object LocalModelSupport {
     }
 
     fun unsupportedReason(): String {
-        return "此裝置目前不支援本機 GGUF（需 64 位元 arm64 或 x86_64；部分機型已知會原生閃退已停用），請改用雲端模型。"
+        return "This device does not support local GGUF models (requires 64-bit arm64 or x86_64; disabled on some devices due to native crashes). Please use a cloud model instead."
     }
 }

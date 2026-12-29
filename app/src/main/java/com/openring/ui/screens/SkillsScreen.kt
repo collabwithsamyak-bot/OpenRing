@@ -115,7 +115,7 @@ fun SkillsScreen(
 
     fun installHint(skillId: String): String {
         val hasSkillMd = File(context.filesDir, "skills/$skillId/SKILL.md").isFile
-        return if (hasSkillMd) "已安裝：$skillId" else "已安裝：$skillId（建議補上 SKILL.md，讓模型更懂何時使用）"
+        return if (hasSkillMd) "Installed: $skillId" else "Installed: $skillId (add SKILL.md so the model knows when to use it)"
     }
 
     fun uninstallSkill(skillId: String) {
@@ -126,12 +126,12 @@ fun SkillsScreen(
                 installedStore.removeInstalled(skillId)
             }.onSuccess {
                 withContext(Dispatchers.Main) {
-                    statusLine = "已移除：$skillId"
+                    statusLine = "Removed: $skillId"
                     refreshSkillLists()
                 }
             }.onFailure { e ->
                 withContext(Dispatchers.Main) {
-                    statusLine = "移除失敗：${e.message ?: e.javaClass.simpleName}"
+                    statusLine = "Remove failed: ${e.message ?: e.javaClass.simpleName}"
                 }
             }
         }
@@ -160,7 +160,7 @@ fun SkillsScreen(
                         refreshSkillLists()
                     }
                     is SkillInstall.Result.Err ->
-                        statusLine = "錯誤 [${result.code}] ${result.message}"
+                        statusLine = "Error [${result.code}] ${result.message}"
                 }
             }
         }
@@ -172,7 +172,7 @@ fun SkillsScreen(
                 title = { Text("Skills") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
@@ -193,13 +193,13 @@ fun SkillsScreen(
                             onClick = { pickZipLauncher.launch("application/zip") },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("匯入 ZIP")
+                            Text("Import ZIP")
                         }
                         OutlinedButton(
                             onClick = { showUrlInstallDialog = true },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("從 URL 安裝")
+                            Text("Install from URL")
                         }
                     }
                     statusLine?.let { line ->
@@ -234,17 +234,17 @@ fun SkillsScreen(
                         verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         Text(
-                            "Skills 管理",
+                            "Skills Management",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            "管理安裝來源、官方範本與已安裝技能。",
+                            "Manage allowed sources, official templates, and installed skills.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.92f)
                         )
                         Text(
-                            "已安裝 ${installedIds.size} ・ 已啟用 ${enabledIds.size}",
+                            "Installed ${installedIds.size} · Enabled ${enabledIds.size}",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -300,11 +300,11 @@ fun SkillsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "來源白名單",
+                                "Allowed Sources",
                                 style = MaterialTheme.typography.titleSmall
                             )
                             Text(
-                                "僅允許白名單 URL 前綴進行安裝",
+                                "Only allow installing from allowlisted URL prefixes",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -315,7 +315,7 @@ fun SkillsScreen(
                                 contentDescription = null,
                                 modifier = Modifier.padding(end = Spacing.xs)
                             )
-                            Text("新增")
+                            Text("Add")
                         }
                     }
                 }
@@ -341,7 +341,7 @@ fun SkillsScreen(
                                 allowedUrls = allowedStore.getAllowedUrls()
                             }
                         ) {
-                            Icon(Icons.Default.Delete, contentDescription = "移除")
+                            Icon(Icons.Default.Delete, contentDescription = "Remove")
                         }
                     }
                 }
@@ -349,7 +349,7 @@ fun SkillsScreen(
             item {
                 if (allowedUrls.isEmpty()) {
                     Text(
-                        "尚未加入任何白名單來源。",
+                        "No allowed sources added yet.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = Spacing.md)
@@ -374,11 +374,11 @@ fun SkillsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "HTTP 請求白名單",
+                                "HTTP Request Allowlist",
                                 style = MaterialTheme.typography.titleSmall
                             )
                             Text(
-                                "全域工具 http_request 僅可連線至此處列出的主機（HTTPS）。可使用完整主機名或 *.example.com。",
+                                "The global http_request tool can only connect to hosts listed here (HTTPS). Use an exact hostname or *.example.com.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -389,7 +389,7 @@ fun SkillsScreen(
                                 contentDescription = null,
                                 modifier = Modifier.padding(end = Spacing.xs)
                             )
-                            Text("新增")
+                            Text("Add")
                         }
                     }
                 }
@@ -415,7 +415,7 @@ fun SkillsScreen(
                                 httpAllowedHosts = httpHostsStore.getAllowedHosts()
                             }
                         ) {
-                            Icon(Icons.Default.Delete, contentDescription = "移除")
+                            Icon(Icons.Default.Delete, contentDescription = "Remove")
                         }
                     }
                 }
@@ -423,7 +423,7 @@ fun SkillsScreen(
             item {
                 if (httpAllowedHosts.isEmpty()) {
                     Text(
-                        "尚未加入 HTTP 主機；http_request 將回傳 HTTP_HOSTS_NOT_CONFIGURED。",
+                        "No HTTP hosts added yet; http_request will return HTTP_HOSTS_NOT_CONFIGURED.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = Spacing.md)
@@ -432,7 +432,7 @@ fun SkillsScreen(
             }
             item {
                 Text(
-                    "官方 Skill 範本",
+                    "Official Skill Templates",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = Spacing.md)
@@ -445,26 +445,26 @@ fun SkillsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "依需求下載，不會自動預載到本機。",
+                        "Downloaded on demand; not preloaded locally.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
                     )
                     FilledTonalButton(onClick = { showTemplateDialog = true }) {
-                        Text("開啟範本列表")
+                        Text("Browse templates")
                     }
                 }
             }
             item {
                 Text(
-                    "已安裝技能（${installedIds.size}）",
+                    "Installed Skills (${installedIds.size})",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = Spacing.md)
                 )
                 if (installedIds.isEmpty()) {
                     Text(
-                        "目前沒有安裝任何 Skill，可使用上方的安裝方式加入。",
+                        "No skills installed yet. Install one from templates, a ZIP file, or a URL.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = Spacing.md)
@@ -511,7 +511,7 @@ fun SkillsScreen(
                             }
                             val summary = loadSkillInstructionSummary(skillId)
                             Text(
-                                if (summary != null) "說明：$summary" else "未提供 SKILL.md（建議補上）",
+                                if (summary != null) "Description: $summary" else "No SKILL.md provided (recommended)",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -526,10 +526,10 @@ fun SkillsScreen(
                                         enabledIds = enabledStore.getEnabledIds().toSet()
                                     }
                                 ) {
-                                    Text(if (enabledIds.contains(skillId)) "停用" else "啟用")
+                                    Text(if (enabledIds.contains(skillId)) "Disable" else "Enable")
                                 }
                                 TextButton(onClick = { uninstallSkill(skillId) }) {
-                                    Text("移除")
+                                    Text("Remove")
                                 }
                             }
                         }
@@ -541,7 +541,7 @@ fun SkillsScreen(
         if (showAddDialog) {
             AlertDialog(
                 onDismissRequest = { showAddDialog = false; newUrl = "" },
-                title = { Text("新增允許安裝來源") },
+                title = { Text("Add allowed source") },
                 text = {
                     OutlinedTextField(
                         value = newUrl,
@@ -561,21 +561,21 @@ fun SkillsScreen(
                                 showAddDialog = false
                             }
                         }
-                    ) { Text("新增") }
+                    ) { Text("Add") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showAddDialog = false; newUrl = "" }) { Text("取消") }
+                    TextButton(onClick = { showAddDialog = false; newUrl = "" }) { Text("Cancel") }
                 }
             )
         }
         if (showAddHttpHostDialog) {
             AlertDialog(
                 onDismissRequest = { showAddHttpHostDialog = false; newHttpHost = "" },
-                title = { Text("新增 HTTP 主機") },
+                title = { Text("Add HTTP host") },
                 text = {
                     Column {
                         Text(
-                            "例如 api.example.com 或 *.example.com。僅限 https 請求。",
+                            "For example: api.example.com or *.example.com. HTTPS requests only.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -583,7 +583,7 @@ fun SkillsScreen(
                         OutlinedTextField(
                             value = newHttpHost,
                             onValueChange = { newHttpHost = it },
-                            label = { Text("主機名稱") },
+                            label = { Text("Hostname") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -599,21 +599,21 @@ fun SkillsScreen(
                                 showAddHttpHostDialog = false
                             }
                         }
-                    ) { Text("新增") }
+                    ) { Text("Add") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showAddHttpHostDialog = false; newHttpHost = "" }) { Text("取消") }
+                    TextButton(onClick = { showAddHttpHostDialog = false; newHttpHost = "" }) { Text("Cancel") }
                 }
             )
         }
         if (showUrlInstallDialog) {
             AlertDialog(
                 onDismissRequest = { showUrlInstallDialog = false; urlToInstall = "" },
-                title = { Text("從 URL 安裝") },
+                title = { Text("Install from URL") },
                 text = {
                     Column {
                         Text(
-                            "貼上指向 .zip 的 https 連結（例如 GitHub Releases 的 asset 下載網址）。該網址必須以白名單中的其中一項為前綴。",
+                            "Paste an HTTPS link to a .zip file (e.g. a GitHub Releases asset URL). The URL must start with one of your allowed source prefixes.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -644,17 +644,17 @@ fun SkillsScreen(
                                                 refreshSkillLists()
                                             }
                                             is SkillInstall.Result.Err ->
-                                                statusLine = "錯誤 [${result.code}] ${result.message}"
+                                                statusLine = "Error [${result.code}] ${result.message}"
                                         }
                                     }
                                 }
                             }
                         }
-                    ) { Text("安裝") }
+                    ) { Text("Install") }
                 },
                 dismissButton = {
                     TextButton(onClick = { showUrlInstallDialog = false; urlToInstall = "" }) {
-                        Text("取消")
+                        Text("Cancel")
                     }
                 }
             )
@@ -662,7 +662,7 @@ fun SkillsScreen(
         if (showTemplateDialog) {
             AlertDialog(
                 onDismissRequest = { showTemplateDialog = false },
-                title = { Text("官方 Skill 範本") },
+                title = { Text("Official Skill Templates") },
                 text = {
                     LazyColumn(
                         modifier = Modifier.heightIn(max = 420.dp),
@@ -711,13 +711,13 @@ fun SkillsScreen(
                                                         refreshSkillLists()
                                                     }
                                                     is SkillInstall.Result.Err -> {
-                                                        statusLine = "錯誤 [${result.code}] ${result.message}"
+                                                        statusLine = "Error [${result.code}] ${result.message}"
                                                     }
                                                 }
                                             }
                                         }
                                     ) {
-                                        Text(if (installed) "重新安裝" else "安裝")
+                                        Text(if (installed) "Reinstall" else "Install")
                                     }
                                 }
                             }
@@ -725,7 +725,7 @@ fun SkillsScreen(
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showTemplateDialog = false }) { Text("關閉") }
+                    TextButton(onClick = { showTemplateDialog = false }) { Text("Close") }
                 }
             )
         }

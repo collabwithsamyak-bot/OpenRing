@@ -148,9 +148,9 @@ fun SettingsScreen(
             downloadingOptionId = null
             downloadProgress = null
             result.onSuccess {
-                Toast.makeText(context, "「${item.label}」下載完成", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "\"${item.label}\" downloaded", Toast.LENGTH_SHORT).show()
             }.onFailure { e ->
-                Toast.makeText(context, "下載失敗：${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Download failed: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -174,13 +174,13 @@ fun SettingsScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = if (isModelMode) {
                     {
                         IconButton(onClick = { addDialogOpen = true }) {
-                            Icon(Icons.Default.Add, contentDescription = "新增模型")
+                            Icon(Icons.Default.Add, contentDescription = "Add model")
                         }
                     }
                 } else {
@@ -376,7 +376,7 @@ fun SettingsScreen(
 
     if (isModelMode && addDialogOpen) {
         ModelUpsertDialog(
-            title = "新增模型",
+            title = "Add model",
             initial = null,
             allowLocalModel = localModelSupported,
             localModelUnsupportedReason = localModelUnsupportedReason,
@@ -388,7 +388,7 @@ fun SettingsScreen(
                         return@ModelUpsertDialog
                     }
                     if (models.any { it.provider == "local" && it.model == chosen.model }) {
-                        Toast.makeText(context, "清單中已有相同地端模型", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "This local model is already in the list", Toast.LENGTH_SHORT).show()
                         return@ModelUpsertDialog
                     }
                 }
@@ -419,7 +419,7 @@ fun SettingsScreen(
                 KNOWN_MODELS.firstOrNull { editTarget.model == it.model } ?: KNOWN_MODELS.first()
             }
         ModelUpsertDialog(
-            title = "編輯模型",
+            title = "Edit model",
             initial = editInitial,
             initialKey = currentKey,
             allowLocalModel = localModelSupported,
@@ -440,7 +440,7 @@ fun SettingsScreen(
                         it.id != editTarget.id && it.provider == "local" && it.model == chosen.model
                     }
                     if (dup) {
-                        Toast.makeText(context, "清單中已有相同地端模型", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "This local model is already in the list", Toast.LENGTH_SHORT).show()
                         return@ModelUpsertDialog
                     }
                 }
@@ -468,12 +468,12 @@ fun SettingsScreen(
     if (deleteTarget != null) {
         AlertDialog(
             onDismissRequest = { deleteDialogModelId = null },
-            title = { Text("刪除模型") },
+            title = { Text("Delete model") },
             text = {
                 val extra =
-                    if (deleteTarget.provider == "local") "已下載的地端檔案也會從本機刪除。"
-                    else "此模型的 API Key 也會一併移除。"
-                Text("確定要刪除「${deleteTarget.label}」嗎？$extra")
+                    if (deleteTarget.provider == "local") "Downloaded local model files will also be deleted from this device."
+                    else "The API key for this model will also be removed."
+                Text("Delete \"${deleteTarget.label}\"? $extra")
             },
             confirmButton = {
                 TextButton(
@@ -495,9 +495,9 @@ fun SettingsScreen(
                             keyStore.clearGeminiApiKeyForModel(target.id)
                         }
                     }
-                ) { Text("刪除") }
+                ) { Text("Delete") }
             },
-            dismissButton = { TextButton(onClick = { deleteDialogModelId = null }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = { deleteDialogModelId = null }) { Text("Cancel") } }
         )
     }
 
@@ -832,7 +832,7 @@ private fun ModelListCardContent(
                 val entry = LocalModelCatalog.byId(item.model)
                 val sizeMb = entry?.let { (it.sizeBytesApprox / (1024 * 1024)).toString() } ?: "—"
                 Text(
-                    "約 ${sizeMb} MB · 地端檔案",
+                    "Approx. ${sizeMb} MB · Local file",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -844,7 +844,7 @@ private fun ModelListCardContent(
                             color = MaterialTheme.colorScheme.error
                         )
                     downloading -> {
-                        Text("下載中…", style = MaterialTheme.typography.bodySmall)
+                        Text("Downloading...", style = MaterialTheme.typography.bodySmall)
                         if (downloadProgress != null) {
                             LinearProgressIndicator(
                                 progress = { downloadProgress },
@@ -862,20 +862,20 @@ private fun ModelListCardContent(
                     }
                     readyForUse ->
                         Text(
-                            "地端檔案：已下載",
+                            "Local file: downloaded",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
                     else ->
                         Text(
-                            "地端檔案：未下載",
+                            "Local file: not downloaded",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
                 }
             } else {
                 Text(
-                    if (readyForUse) "API Key：已設定" else "API Key：未設定",
+                    if (readyForUse) "API key: configured" else "API key: not set",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (readyForUse) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
                 )
@@ -895,7 +895,7 @@ private fun ModelListCardContent(
             ) {
                 Icon(
                     Icons.Default.CloudDownload,
-                    contentDescription = "下載地端模型",
+                    contentDescription = "Download local model",
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
@@ -904,18 +904,18 @@ private fun ModelListCardContent(
         if (showMenu) {
             Box {
                 IconButton(onClick = onMenuClick) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "更多")
+                    Icon(Icons.Default.MoreVert, contentDescription = "More")
                 }
                 DropdownMenu(
                     expanded = menuExpanded,
                     onDismissRequest = onDismissMenu
                 ) {
                     DropdownMenuItem(
-                        text = { Text("編輯") },
+                        text = { Text("Edit") },
                         onClick = { onDismissMenu(); onRequestEdit() }
                     )
                     DropdownMenuItem(
-                        text = { Text("刪除") },
+                        text = { Text("Delete") },
                         onClick = { onDismissMenu(); onRequestDelete() },
                         leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) }
                     )
@@ -959,10 +959,10 @@ private fun ModelPickerSheet(
             Scaffold(
                 topBar = {
                     TopAppBar(
-                        title = { Text("選擇模型") },
+                        title = { Text("Select model") },
                         navigationIcon = {
                             IconButton(onClick = onDismiss) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                             }
                         }
                     )
@@ -979,7 +979,7 @@ private fun ModelPickerSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-                        placeholder = { Text("搜尋模型...") },
+                        placeholder = { Text("Search models...") },
                         leadingIcon = {
                             Icon(Icons.Default.Search, contentDescription = null)
                         },
@@ -1100,7 +1100,7 @@ private fun ModelUpsertDialog(
                             selected = KNOWN_MODELS.first()
                         }
                     )
-                    Text("雲端 API", style = MaterialTheme.typography.bodyMedium)
+                    Text("Cloud API", style = MaterialTheme.typography.bodyMedium)
                     RadioButton(
                         selected = sourceMode == ModelSourceMode.LOCAL,
                         enabled = allowLocalModel,
@@ -1111,7 +1111,7 @@ private fun ModelUpsertDialog(
                             }
                         }
                     )
-                    Text("地端模型", style = MaterialTheme.typography.bodyMedium)
+                    Text("Local model", style = MaterialTheme.typography.bodyMedium)
                 }
                 if (!allowLocalModel) {
                     Text(
@@ -1125,7 +1125,7 @@ private fun ModelUpsertDialog(
                     value = "${selected.provider.displayName} · ${selected.label}",
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("模型") },
+                    label = { Text("Model") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { showModelPicker = true },
@@ -1137,7 +1137,7 @@ private fun ModelUpsertDialog(
                     },
                     trailingIcon = {
                         IconButton(onClick = { showModelPicker = true }) {
-                            Icon(Icons.Default.Search, contentDescription = "選擇模型")
+                            Icon(Icons.Default.Search, contentDescription = "Select model")
                         }
                     }
                 )
@@ -1154,7 +1154,7 @@ private fun ModelUpsertDialog(
                             IconButton(onClick = { reveal = !reveal }) {
                                 Icon(
                                     imageVector = if (reveal) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                    contentDescription = if (reveal) "隱藏" else "顯示"
+                                    contentDescription = if (reveal) "Hide" else "Show"
                                 )
                             }
                         }
@@ -1164,10 +1164,10 @@ private fun ModelUpsertDialog(
                         onClick = {
                             ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(selected.provider.apiKeyUrl)))
                         }
-                    ) { Text("取得 API Key") }
+                    ) { Text("Get API key") }
                 } else {
                     Text(
-                        "地端模型需下載 GGUF 後才能聊天；清單由上而下依序嘗試，可拖曳調整優先權。本機路徑僅純文字對話（無 ReAct／工具／雲端視覺），Gemini 仍可用於自動化。",
+                        "Local models require downloading a GGUF file before chatting. Models are tried from top to bottom; drag to reorder priority. Local mode supports text chat only (no ReAct/tools or cloud vision); Gemini remains available for automation.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1181,7 +1181,7 @@ private fun ModelUpsertDialog(
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("刪除此模型")
+                        Text("Delete this model")
                     }
                 }
             }
@@ -1192,10 +1192,10 @@ private fun ModelUpsertDialog(
                     val keyOut = if (sourceMode == ModelSourceMode.LOCAL) "" else apiKey
                     onConfirm(selected, keyOut)
                 }
-            ) { Text("確認") }
+            ) { Text("Confirm") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         }
     )
 }

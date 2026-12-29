@@ -121,10 +121,10 @@ fun AppPickerSheet(
             Scaffold(
                 topBar = {
                     TopAppBar(
-                        title = { Text("選擇 App") },
+                        title = { Text("Select App") },
                         navigationIcon = {
                             IconButton(onClick = onDismiss) {
-                                Icon(Icons.Default.ArrowBack, contentDescription = "返回")
+                                Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                             }
                         }
                     )
@@ -141,7 +141,7 @@ fun AppPickerSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-                        placeholder = { Text("搜尋 App...") },
+                        placeholder = { Text("Search apps...") },
                         leadingIcon = {
                             Icon(Icons.Default.Search, contentDescription = null)
                         },
@@ -244,7 +244,7 @@ fun AppPickerSheet(
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "自訂 Package",
+                                    text = "Custom Package",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

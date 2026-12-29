@@ -77,7 +77,7 @@ object AiRunNotification {
             "OpenRing AI Run",
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "AI 執行中通知，提供中斷按鈕"
+            description = "Notification shown while AI is running, with a stop button"
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)

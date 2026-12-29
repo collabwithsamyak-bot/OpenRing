@@ -112,10 +112,10 @@ fun ScriptEditorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (scriptId == null || scriptId == "new") "新增工作流" else "編輯工作流") },
+                title = { Text(if (scriptId == null || scriptId == "new") "New workflow" else "Edit workflow") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "返回")
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
@@ -146,7 +146,7 @@ fun ScriptEditorScreen(
                     .fillMaxWidth()
                     .padding(horizontal = Spacing.md, vertical = Spacing.sm)
             ) {
-                Text("儲存")
+                Text("Save")
             }
         }
     ) { padding ->
@@ -162,7 +162,7 @@ fun ScriptEditorScreen(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("工作流名稱") },
+                    label = { Text("Workflow name") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -181,11 +181,11 @@ fun ScriptEditorScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("步驟", style = MaterialTheme.typography.titleMedium)
+                    Text("Steps", style = MaterialTheme.typography.titleMedium)
                     if (scriptId == null || scriptId == "new") {
                         TextButton(
                             onClick = {
-                                name = "Threads 瀏覽範例"
+                                name = "Threads Browse Example"
                                 steps.clear()
                                 steps.addAll(
                                     listOf(
@@ -198,7 +198,7 @@ fun ScriptEditorScreen(
                                 )
                             }
                         ) {
-                            Text("使用範例")
+                            Text("Use example")
                         }
                     }
                 }
@@ -222,7 +222,7 @@ fun ScriptEditorScreen(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.padding(Spacing.sm))
-                    Text("新增步驟")
+                    Text("Add step")
                 }
             }
             item { Spacer(modifier = Modifier.height(Spacing.sm)) }
@@ -236,15 +236,15 @@ private val STEP_TYPES = listOf(
 )
 
 private val FIND_MATCH_OPTIONS = listOf(
-    "contains" to "包含（contains）",
-    "exact" to "完全相符（exact）",
+    "contains" to "Contains (contains)",
+    "exact" to "Exact match (exact)",
 )
 
 private val SWIPE_DIRECTION_OPTIONS = listOf(
-    "up" to "上（up）",
-    "down" to "下（down）",
-    "left" to "左（left）",
-    "right" to "右（right）",
+    "up" to "Up",
+    "down" to "Down",
+    "left" to "Left",
+    "right" to "Right",
 )
 
 private const val CUSTOM_OPTION_KEY = "__custom__"
@@ -254,33 +254,33 @@ private val SWIPE_DISTANCE_OPTIONS = listOf(
     "300" to "300",
     "500" to "500",
     "800" to "800",
-    CUSTOM_OPTION_KEY to "自訂…",
+    CUSTOM_OPTION_KEY to "Custom...",
 )
 
 private fun stepTypeLabel(type: String): String = when (type) {
-    "ai_action" -> "AI 指令"
-    "wait" -> "等待"
-    "launch_app" -> "開啟 App"
-    "find_and_click" -> "依文字點擊"
-    "click_node" -> "依節點點擊"
-    "swipe" -> "滑動"
-    "long_press" -> "長按"
-    "back" -> "返回鍵"
-    "home" -> "Home 鍵"
-    "extract_text" -> "擷取文字"
+    "ai_action" -> "AI Action"
+    "wait" -> "Wait"
+    "launch_app" -> "Launch App"
+    "find_and_click" -> "Click by Text"
+    "click_node" -> "Click by Node"
+    "swipe" -> "Swipe"
+    "long_press" -> "Long Press"
+    "back" -> "Back"
+    "home" -> "Home"
+    "extract_text" -> "Extract Text"
     else -> type
 }
 
 private fun stepTypeDescription(type: String): String = when (type) {
-    "wait" -> "等待 N 毫秒，讓畫面載入"
-    "launch_app" -> "開啟指定 App"
-    "find_and_click" -> "依畫面上的文字找到並點擊"
-    "click_node" -> "依節點 ID 點擊（進階）"
-    "swipe" -> "滑動畫面（上/下/左/右）"
-    "long_press" -> "長按某元素"
-    "back" -> "按返回鍵"
-    "home" -> "按 Home 鍵回桌面"
-    "extract_text" -> "擷取畫面上某處文字"
+    "wait" -> "Wait N milliseconds for the screen to load"
+    "launch_app" -> "Open the specified app"
+    "find_and_click" -> "Find text on screen and tap it"
+    "click_node" -> "Click by node ID (advanced)"
+    "swipe" -> "Swipe screen (up/down/left/right)"
+    "long_press" -> "Long press an element"
+    "back" -> "Press the Back button"
+    "home" -> "Press the Home button"
+    "extract_text" -> "Extract text from the screen"
     else -> type
 }
 
@@ -333,7 +333,7 @@ private fun StepCard(
             ) {
                 Text("$stepNumber.", style = MaterialTheme.typography.titleMedium)
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = "刪除")
+                    Icon(Icons.Default.Delete, contentDescription = "Delete")
                 }
             }
             Spacer(modifier = Modifier.height(Spacing.xs))
@@ -349,7 +349,7 @@ private fun StepCard(
                         onValueChange = {},
                         readOnly = true,
                         enabled = false,
-                        label = { Text("步驟類型") },
+                        label = { Text("Step type") },
                         modifier = Modifier.fillMaxWidth(),
                         trailingIcon = {
                             Icon(
@@ -386,7 +386,7 @@ private fun StepCard(
                     OutlinedTextField(
                         value = params["prompt"] ?: "",
                         onValueChange = { params["prompt"] = it; onUpdate(step.copy(params = params)) },
-                        label = { Text("要執行的 AI 指令 (如: 抓取畫面上 BTC 的價格並記錄)") },
+                        label = { Text("AI instruction (e.g., Read BTC price on screen and save it)") },
                         modifier = Modifier.fillMaxWidth(),
                         maxLines = 5,
                         minLines = 2
@@ -396,7 +396,7 @@ private fun StepCard(
                     val pkg = params["package"] ?: ""
                     val selectedApp = installedApps.find { it.second == pkg }?.first
                     var showAppPicker by remember { mutableStateOf(false) }
-                    val displayText = selectedApp ?: if (pkg.isNotEmpty() && pkg != CUSTOM_PACKAGE_KEY) "其他: $pkg" else "點擊選擇 App"
+                    val displayText = selectedApp ?: if (pkg.isNotEmpty() && pkg != CUSTOM_PACKAGE_KEY) "Other: $pkg" else "Tap to select an app"
 
                     Box(modifier = Modifier.fillMaxWidth()) {
                         Box(
@@ -410,7 +410,7 @@ private fun StepCard(
                                 onValueChange = {},
                                 readOnly = true,
                                 enabled = false,
-                                label = { Text("選擇 App") },
+                                label = { Text("Select app") },
                                 leadingIcon = if (pkg.isNotEmpty() && pkg != CUSTOM_PACKAGE_KEY) {
                                     { AppIcon(packageName = pkg, size = 36.dp) }
                                 } else null,
@@ -445,14 +445,14 @@ private fun StepCard(
                                 params["package"] = it
                                 onUpdate(step.copy(params = params))
                             },
-                            label = { Text("自訂 Package") },
+                            label = { Text("Custom package") },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
                     OutlinedTextField(
                         value = params["uri"] ?: "",
                         onValueChange = { params["uri"] = it; onUpdate(step.copy(params = params)) },
-                        label = { Text("URI (選填)") },
+                        label = { Text("URI (optional)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -460,7 +460,7 @@ private fun StepCard(
                     OutlinedTextField(
                         value = params["ms"] ?: "1000",
                         onValueChange = { params["ms"] = it; onUpdate(step.copy(params = params)) },
-                        label = { Text("毫秒") },
+                        label = { Text("Milliseconds") },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -468,7 +468,7 @@ private fun StepCard(
                     OutlinedTextField(
                         value = params["text"] ?: "",
                         onValueChange = { params["text"] = it; onUpdate(step.copy(params = params)) },
-                        label = { Text("要點擊的文字") },
+                        label = { Text("Text to click") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     var matchExpanded by remember { mutableStateOf(false) }
@@ -486,7 +486,7 @@ private fun StepCard(
                                 onValueChange = {},
                                 readOnly = true,
                                 enabled = false,
-                                label = { Text("比對方式") },
+                                label = { Text("Match mode") },
                                 trailingIcon = {
                                     Icon(
                                         Icons.Default.KeyboardArrowRight,
@@ -533,7 +533,7 @@ private fun StepCard(
                                 onValueChange = {},
                                 readOnly = true,
                                 enabled = false,
-                                label = { Text("方向") },
+                                label = { Text("Direction") },
                                 trailingIcon = {
                                     Icon(
                                         Icons.Default.KeyboardArrowRight,
@@ -578,7 +578,7 @@ private fun StepCard(
                     }
                     val distanceValue = params["distance"]?.ifBlank { "300" } ?: "300"
                     val distanceLabel = SWIPE_DISTANCE_OPTIONS.find { it.first == distanceMode }?.second
-                        ?: if (distanceMode == CUSTOM_OPTION_KEY) "自訂…" else distanceMode
+                        ?: if (distanceMode == CUSTOM_OPTION_KEY) "Custom..." else distanceMode
                     Box(modifier = Modifier.fillMaxWidth()) {
                         Box(
                             modifier = Modifier
@@ -587,11 +587,11 @@ private fun StepCard(
                                 .clickable { distanceExpanded = !distanceExpanded }
                         ) {
                             OutlinedTextField(
-                                value = if (distanceMode == CUSTOM_OPTION_KEY) "自訂：$distanceValue" else distanceLabel,
+                                value = if (distanceMode == CUSTOM_OPTION_KEY) "Custom: $distanceValue" else distanceLabel,
                                 onValueChange = {},
                                 readOnly = true,
                                 enabled = false,
-                                label = { Text("距離") },
+                                label = { Text("Distance") },
                                 trailingIcon = {
                                     Icon(
                                         Icons.Default.KeyboardArrowRight,
@@ -629,7 +629,7 @@ private fun StepCard(
                         OutlinedTextField(
                             value = distanceValue,
                             onValueChange = { params["distance"] = it; onUpdate(step.copy(params = params)) },
-                            label = { Text("自訂距離") },
+                            label = { Text("Custom distance") },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -646,13 +646,13 @@ private fun StepCard(
                     OutlinedTextField(
                         value = params["text"] ?: "",
                         onValueChange = { params["text"] = it; onUpdate(step.copy(params = params)) },
-                        label = { Text("文字 (選填)") },
+                        label = { Text("Text (optional)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = params["nodeId"] ?: "",
                         onValueChange = { params["nodeId"] = it; onUpdate(step.copy(params = params)) },
-                        label = { Text("nodeId (選填)") },
+                        label = { Text("nodeId (optional)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -666,7 +666,7 @@ private fun StepCard(
                     OutlinedTextField(
                         value = params["variable"] ?: "",
                         onValueChange = { params["variable"] = it; onUpdate(step.copy(params = params)) },
-                        label = { Text("變數名") },
+                        label = { Text("Variable name") },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -676,16 +676,16 @@ private fun StepCard(
 }
 
 private val SCHEDULE_OPTIONS = listOf(
-    "disabled" to "關閉",
-    "daily" to "每日",
-    "hourly" to "每小時",
-    "interval" to "間隔"
+    "disabled" to "Off",
+    "daily" to "Daily",
+    "hourly" to "Hourly",
+    "interval" to "Interval"
 )
 
 private val SCHEDULE_MODE_OPTIONS = listOf(
-    "battery" to "省電（可能延後）",
-    "exact" to "精準（較耗電）",
-    "always_on" to "常駐（最穩、常駐通知）"
+    "battery" to "Battery saver (may be delayed)",
+    "exact" to "Exact (higher battery use)",
+    "always_on" to "Always-on (most reliable, ongoing notification)"
 )
 
 @Composable
@@ -695,7 +695,7 @@ private fun ScheduleSection(
 ) {
     val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
-    val displayText = SCHEDULE_OPTIONS.find { it.first == schedule.type }?.second ?: "關閉"
+    val displayText = SCHEDULE_OPTIONS.find { it.first == schedule.type }?.second ?: "Off"
 
     Box(modifier = Modifier.fillMaxWidth()) {
         Box(
@@ -709,7 +709,7 @@ private fun ScheduleSection(
                 onValueChange = {},
                 readOnly = true,
                 enabled = false,
-                label = { Text("排程") },
+                label = { Text("Schedule") },
                 trailingIcon = {
                     Icon(
                         Icons.Default.KeyboardArrowRight,
@@ -762,7 +762,7 @@ private fun ScheduleSection(
                     onValueChange = {},
                     readOnly = true,
                     enabled = false,
-                    label = { Text("模式") },
+                    label = { Text("Mode") },
                     trailingIcon = {
                         Icon(
                             Icons.Default.KeyboardArrowRight,
@@ -795,7 +795,7 @@ private fun ScheduleSection(
         if (schedule.mode == "exact") {
             Spacer(modifier = Modifier.height(Spacing.xs))
             Text(
-                "提示：精準模式會更耗電，且在部分系統版本可能需要額外允許精準鬧鐘。",
+                "Tip: Exact mode uses more battery and may require Exact Alarm permission on some Android versions.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -803,7 +803,7 @@ private fun ScheduleSection(
         if (schedule.mode == "always_on") {
             Spacer(modifier = Modifier.height(Spacing.xs))
             Text(
-                "提示：常駐模式會啟動前景服務並顯示常駐通知，以換取螢幕關閉時的穩定性。",
+                "Tip: Always-on mode runs a foreground service with an ongoing notification to stay reliable when the screen is off.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -819,13 +819,13 @@ private fun ScheduleSection(
             OutlinedTextField(
                 value = schedule.hour.toString(),
                 onValueChange = { onScheduleChange(schedule.copy(hour = it.toIntOrNull() ?: 9)) },
-                label = { Text("時") },
+                label = { Text("Hour") },
                 modifier = Modifier.weight(1f)
             )
             OutlinedTextField(
                 value = schedule.minute.toString(),
                 onValueChange = { onScheduleChange(schedule.copy(minute = it.toIntOrNull() ?: 0)) },
-                label = { Text("分") },
+                label = { Text("Minute") },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -835,7 +835,7 @@ private fun ScheduleSection(
         OutlinedTextField(
             value = schedule.minute.toString(),
             onValueChange = { onScheduleChange(schedule.copy(minute = it.toIntOrNull() ?: 0)) },
-            label = { Text("每小時的幾分") },
+            label = { Text("Minute of each hour") },
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -844,7 +844,7 @@ private fun ScheduleSection(
         OutlinedTextField(
             value = schedule.minutes.toString(),
             onValueChange = { onScheduleChange(schedule.copy(minutes = it.toIntOrNull() ?: 30)) },
-            label = { Text("每 N 分鐘") },
+            label = { Text("Every N minutes") },
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -858,12 +858,12 @@ private fun ScheduleSection(
     ) {
         Column(modifier = Modifier.padding(Spacing.sm)) {
             Text(
-                "排程可能延遲的原因",
+                "Why schedules may be delayed",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                "省電模式、Doze 與各廠商後台限制，可能延後 WorkManager 觸發；與雲端「永遠在線」敘事不同。若需較準時，請選「精準」或「常駐」模式，並在系統設定中允許本 App 背景執行／忽略電池最佳化（選項因裝置而異）。",
+                "Battery saver, Doze mode, and manufacturer background limits can delay WorkManager triggers. For more reliable timing, choose Exact or Always-on mode and allow background execution or disable battery optimization in system settings (options vary by device).",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -877,7 +877,7 @@ private fun ScheduleSection(
                     context.startActivity(intent)
                 }
             ) {
-                Text("開啟應用程式資訊（電池／背景）")
+                Text("Open app info (battery / background)")
             }
         }
     }

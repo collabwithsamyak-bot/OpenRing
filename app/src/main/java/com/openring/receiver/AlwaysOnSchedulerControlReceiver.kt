@@ -16,7 +16,7 @@ class AlwaysOnSchedulerControlReceiver : BroadcastReceiver() {
         Scheduler(context.applicationContext).refreshAlwaysOnServiceState()
         Toast.makeText(
             context,
-            "已停止常駐排程，將於下次開啟 App 恢復",
+            "Resident schedules stopped. They will resume next time you open the app.",
             Toast.LENGTH_SHORT
         ).show()
     }

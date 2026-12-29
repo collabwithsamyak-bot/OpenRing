@@ -286,7 +286,7 @@ fun ChatScreen(
     data class PermissionReminder(val title: String, val message: String)
     var permissionReminder by remember { mutableStateOf<PermissionReminder?>(null) }
     var permissionReminderShownThisRun by remember { mutableStateOf(false) }
-    var processingText by remember { mutableStateOf("正在處理中…") }
+    var processingText by remember { mutableStateOf("Processing...") }
     data class PendingToolApproval(
         val toolName: String,
         val argsPreview: String,
@@ -427,7 +427,7 @@ fun ChatScreen(
         val toolName = turn.toolName ?: return
         when (turn.role) {
             "tool_call" -> {
-                processingText = "呼叫工具：$toolName"
+                processingText = "Calling tool: $toolName"
                 val args = turn.toolResult ?: buildJsonObject { }
                 ExecutionLogStore.add(
                     ChatLogEntry.ToolCall(
@@ -443,35 +443,35 @@ fun ChatScreen(
                 val code = (turn.toolResult?.get("code") as? JsonPrimitive)?.content
                 val msg = (turn.toolResult?.get("message") as? JsonPrimitive)?.content
                 processingText = if (ok == true) {
-                    "工具結果：$toolName（成功）"
+                    "Tool result: $toolName (succeeded)"
                 } else {
                     val detail = listOfNotNull(
                         code,
                         msg?.takeIf { it.isNotBlank() }
                     ).joinToString(" / ").take(80)
-                    "工具結果：$toolName（失敗${if (detail.isNotBlank()) ": $detail" else ""}）"
+                    "Tool result: $toolName (failed${if (detail.isNotBlank()) ": $detail" else ""})"
                 }
                 if (ok != true && !permissionReminderShownThisRun) {
                     permissionReminder = when {
                         code == "RECORD_AUDIO_DENIED" -> {
                             permissionReminderShownThisRun = true
                             PermissionReminder(
-                                title = "需要麥克風權限",
-                                message = "偵測到目前未授權麥克風，無法使用聽覺相關功能。請到「權限設定」開啟後再試。"
+                                title = "Microphone permission required",
+                                message = "Microphone permission is not granted, so audio features cannot be used. Please enable it in Permission settings and try again."
                             )
                         }
                         code == "PERMISSION_DENIED" && msg?.contains("AccessibilityService", ignoreCase = true) == true -> {
                             permissionReminderShownThisRun = true
                             PermissionReminder(
-                                title = "需要無障礙權限",
-                                message = "目前未啟用 OpenRing 無障礙服務，無法執行畫面操作。請前往「權限設定」開啟。"
+                                title = "Accessibility permission required",
+                                message = "OpenRing Accessibility Service is not enabled, so screen actions cannot run. Please enable it in Permission settings."
                             )
                         }
                         toolName == "describe_ambient_audio" && code == "AUDIO_RECORD_FAILED" -> {
                             permissionReminderShownThisRun = true
                             PermissionReminder(
-                                title = "音訊擷取需要權限",
-                                message = "無法取得音訊。請到「權限設定」確認麥克風與手機播放音訊（MediaProjection）授權狀態。"
+                                title = "Audio capture permission required",
+                                message = "Unable to capture audio. Please check Microphone and Device playback audio (MediaProjection) permissions in Permission settings."
                             )
                         }
                         else -> null
@@ -499,7 +499,7 @@ fun ChatScreen(
         if (trimmed.isBlank() && attachments.isEmpty()) return
         if (running) {
             Log.w("OpenRing", "startRun skipped: already running")
-            Toast.makeText(context, "執行中請稍候", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Please wait while running", Toast.LENGTH_SHORT).show()
             return
         }
         if (!canRunChat) {
@@ -509,12 +509,12 @@ fun ChatScreen(
             )
             Toast.makeText(
                 context,
-                "目前無法開始聊天：請（1）為至少一個 Gemini 填入 API Key，或（2）新增地端模型並完成 GGUF 下載。",
+                "Cannot start chat: please (1) enter an API key for at least one Gemini model, or (2) add a local model and finish downloading its GGUF file.",
                 Toast.LENGTH_LONG
             ).show()
             return
         }
-        processingText = "正在處理中…"
+        processingText = "Processing..."
         running = true
         permissionReminderShownThisRun = false
         val runSessionId = UUID.randomUUID().toString()
@@ -581,7 +581,7 @@ fun ChatScreen(
                                 if (key.isBlank()) continue
                                 try {
                                     withContext(Dispatchers.Main) {
-                                        updateProcessingText("嘗試模型：GEMINI·${opt.label} (${opt.model})")
+                                        updateProcessingText("Trying model: GEMINI · ${opt.label} (${opt.model})")
                                     }
                                     ActiveChatContext.sessionId = chatSid
                                     ActiveChatContext.geminiApiKey = key
@@ -595,7 +595,7 @@ fun ChatScreen(
                                         Log.w("OpenRing", "Long-term memory injection failed", e)
                                         ""
                                     }
-                                    val coreUser = trimmed.ifBlank { "請根據附檔內容回答。" }
+                                    val coreUser = trimmed.ifBlank { "Please answer based on the attached files." }
                                     val userForModel = if (injection.isBlank()) {
                                         coreUser
                                     } else {
@@ -676,8 +676,8 @@ fun ChatScreen(
                                         ?.take(220)
                                         ?.takeIf { it.isNotBlank() }
                                     lastError =
-                                        if (detail != null) "模型失敗：GEMINI·${opt.label}（${e.javaClass.simpleName}: $detail）"
-                                        else "模型失敗：GEMINI·${opt.label}（${e.javaClass.simpleName}）"
+                                        if (detail != null) "Model failed: GEMINI · ${opt.label} (${e.javaClass.simpleName}: $detail)"
+                                        else "Model failed: GEMINI · ${opt.label} (${e.javaClass.simpleName})"
                                     withContext(Dispatchers.Main) { updateProcessingText(lastError) }
                                 } finally {
                                     ActiveChatContext.sessionId = null
@@ -688,13 +688,13 @@ fun ChatScreen(
 
                             "local" -> {
                                 if (!LocalModelCatalog.isDownloaded(context, opt.model)) {
-                                    lastError = "略過 地端·${opt.label}（GGUF 尚未下載）"
+                                    lastError = "Skipped Local · ${opt.label} (GGUF not downloaded)"
                                     continue
                                 }
                                 val placeholderId = UUID.randomUUID().toString()
                                 try {
                                     withContext(Dispatchers.Main) {
-                                        updateProcessingText("本機代理：${opt.label} (${opt.model})")
+                                        updateProcessingText("Local agent: ${opt.label} (${opt.model})")
                                         messages.add(
                                             ChatMessage(
                                                 id = placeholderId,
@@ -825,8 +825,8 @@ fun ChatScreen(
                                         ?.take(220)
                                         ?.takeIf { it.isNotBlank() }
                                     lastError =
-                                        if (detail != null) "地端失敗：${opt.label}（${e.javaClass.simpleName}: $detail）"
-                                        else "地端失敗：${opt.label}（${e.javaClass.simpleName}）"
+                                        if (detail != null) "Local model failed: ${opt.label} (${e.javaClass.simpleName}: $detail)"
+                                        else "Local model failed: ${opt.label} (${e.javaClass.simpleName})"
                                     withContext(Dispatchers.Main) { updateProcessingText(lastError) }
                                 } finally {
                                     ActiveChatContext.sessionId = null
@@ -836,12 +836,12 @@ fun ChatScreen(
                             }
 
                             else -> {
-                                lastError = "略過 ${opt.provider.uppercase()}·${opt.label}（尚未接入此供應商）"
+                                lastError = "Skipped ${opt.provider.uppercase()} · ${opt.label} (provider not supported yet)"
                             }
                         }
                     }
                     lastError
-                        ?: "所有模型都不可用：請到模型頁新增 Gemini（含 API Key）或地端模型（並完成下載），並確認清單順序。"
+                        ?: "No models available: go to the Models page to add a Gemini model (with API key) or a local model (and download it), then check the priority order."
                 }
                 if (streamedLocalModelMessageId != null) {
                     withContext(Dispatchers.IO) {
@@ -918,7 +918,7 @@ fun ChatScreen(
             )
         } catch (e: Exception) {
             Log.w("OpenRing", "無法開啟懸浮窗權限設定頁", e)
-            Toast.makeText(context, "無法開啟懸浮窗權限頁，請到系統設定手動開啟", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Unable to open overlay permission settings. Please enable it manually in system settings.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -960,18 +960,18 @@ fun ChatScreen(
                     IconButton(
                         onClick = {
                             if (running) {
-                                Toast.makeText(context, "執行中請稍候", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Please wait while running", Toast.LENGTH_SHORT).show()
                             } else {
                                 sessionSheetOpen = true
                             }
                         }
                     ) {
-                        Icon(Icons.Default.List, contentDescription = "聊天記錄列表")
+                        Icon(Icons.Default.List, contentDescription = "Chat history")
                     }
                     IconButton(
                         onClick = {
                             if (running) {
-                                Toast.makeText(context, "執行中無法開新對話", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Cannot start a new chat while running", Toast.LENGTH_SHORT).show()
                             } else {
                                 scope.launch(Dispatchers.IO) {
                                     val newId = chatRepository.createSessionAndSelect()
@@ -979,17 +979,17 @@ fun ChatScreen(
                                         activeChatSessionId = newId
                                         messages.clear()
                                         ExecutionLogStore.clear()
-                                        Toast.makeText(context, "已開始新對話", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Started a new chat", Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             }
                         }
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = "新對話")
+                        Icon(Icons.Default.Add, contentDescription = "New chat")
                     }
                     Box {
                         IconButton(onClick = { moreMenuExpanded = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "更多")
+                            Icon(Icons.Default.MoreVert, contentDescription = "More")
                         }
                         DropdownMenu(
                             expanded = moreMenuExpanded,
@@ -1050,15 +1050,15 @@ fun ChatScreen(
             // Chat 警告只顯示一個：優先提示「未選模型」，其次提示「未填 Key」
             val warning = when {
                 modelChain.isEmpty() ->
-                    "尚未新增任何模型：請到模型頁新增雲端模型（API Key）或地端模型（可設定多個作為備援）。"
+                    "No models added yet: go to the Models page to add a cloud model (API key) or a local model (you can add multiple as fallbacks)."
                 !hasGeminiWithKey && anyLocalNotDownloaded ->
-                    "有地端模型尚未下載：請到模型頁在該模型旁點擊下載圖示，完成後再試。"
+                    "A local model has not been downloaded yet: go to the Models page, tap the download icon next to it, and try again when finished."
                 !canRunChat ->
-                    "目前無法開始聊天：請（1）為至少一個 Gemini 填入 API Key，或（2）新增地端模型並完成 GGUF 下載。"
+                    "Cannot start chat: please (1) enter an API key for at least one Gemini model, or (2) add a local model and finish downloading its GGUF file."
                 !hasGeminiWithKey && runnableLocal.isNotEmpty() ->
-                    "目前僅使用本機文字模型：可對話，但不支援 ReAct／工具與雲端視覺。需要時請在模型頁加入 Gemini 並拖曳調整優先順序。"
+                    "Using local text model only: you can chat, but ReAct/tools and cloud vision are not supported. Add Gemini on the Models page and drag to adjust priority if needed."
                 !hasGeminiWithKey ->
-                    "尚未設定 Gemini API Key：若清單僅有地端模型請完成下載；若需雲端備援請新增 Gemini 並輸入 Key。"
+                    "No Gemini API key set: if you only use local models, finish downloading them; for cloud fallback, add Gemini and enter an API key."
                 else -> null
             }
             if (warning != null) {
@@ -1107,13 +1107,13 @@ fun ChatScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "把任務丟給 OpenRing",
+                            text = "Give OpenRing a task",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(Spacing.sm))
                         Text(
-                            text = "例如：建立一個工作流、整理資料、或請它執行一段腳本。",
+                            text = "For example: create a workflow, organize data, or run a script.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1143,12 +1143,12 @@ fun ChatScreen(
                                 maxBubbleWidth = maxBubbleWidth,
                                 onCopy = {
                                     clipboard.setText(AnnotatedString(bubbleText))
-                                    Toast.makeText(context, "已複製訊息", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Message copied", Toast.LENGTH_SHORT).show()
                                 },
                                 onRerun = {
                                     if (msg.text.isBlank() && msg.attachments.isEmpty()) return@MessageRow
                                     if (running) {
-                                        Toast.makeText(context, "目前正在執行，請稍後再重跑", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "A task is currently running. Please wait before rerunning.", Toast.LENGTH_SHORT).show()
                                         return@MessageRow
                                     }
                                     if (!canRunChat) {
@@ -1236,7 +1236,7 @@ fun ChatScreen(
                             IconButton(
                                 onClick = {
                                     if (running) {
-                                        Toast.makeText(context, "執行中請稍候", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Please wait while running", Toast.LENGTH_SHORT).show()
                                     } else {
                                         pickAttachmentsLauncher.launch(arrayOf("*/*"))
                                     }
@@ -1254,7 +1254,7 @@ fun ChatScreen(
                                 onValueChange = { input = it },
                                 modifier = Modifier.weight(1f),
                                 enabled = !running,
-                                placeholder = { Text("輸入任務…") },
+                                placeholder = { Text("Enter a task...") },
                                 maxLines = 4,
                                 colors = TextFieldDefaults.colors(
                                     focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -1291,7 +1291,7 @@ fun ChatScreen(
                                             } catch (_: Exception) {
                                                 context.stopService(Intent(context, OverlayService::class.java))
                                             }
-                                            updateProcessingText("已送出中斷要求，正在停止…")
+                                            updateProcessingText("Stop requested, stopping...")
                                             return@IconButton
                                         }
                                         if (!canRunChat) {
@@ -1312,7 +1312,7 @@ fun ChatScreen(
                                 ) {
                                     Icon(
                                         if (running) Icons.Default.Close else Icons.Default.Send,
-                                        contentDescription = if (running) "中斷" else "送出"
+                                        contentDescription = if (running) "Stop" else "Send"
                                     )
                                 }
                             }
@@ -1327,9 +1327,9 @@ fun ChatScreen(
     if (overlayPendingRun != null) {
         AlertDialog(
             onDismissRequest = { overlayPendingRun = null },
-            title = { Text("需要懸浮窗權限") },
+            title = { Text("Overlay permission required") },
             text = {
-                Text("要顯示 AI 執行中的懸浮中斷按鈕，需先開啟「顯示在其他應用程式上層」。")
+                Text("To show the floating stop button while AI is running, please enable \"Display over other apps\".")
             },
             confirmButton = {
                 TextButton(
@@ -1341,7 +1341,7 @@ fun ChatScreen(
                             startRun(pending.first, tryStartOverlay = false, attachments = pending.second)
                         }
                     }
-                ) { Text("前往設定") }
+                ) { Text("Go to settings") }
             },
             dismissButton = {
                 TextButton(
@@ -1352,7 +1352,7 @@ fun ChatScreen(
                             startRun(pending.first, tryStartOverlay = false, attachments = pending.second)
                         }
                     }
-                ) { Text("先繼續") }
+                ) { Text("Continue anyway") }
             }
         )
     }
@@ -1368,11 +1368,11 @@ fun ChatScreen(
                         permissionReminder = null
                         onNavigateToPermissions()
                     }
-                ) { Text("前往權限設定") }
+                ) { Text("Permission settings") }
             },
             dismissButton = {
                 TextButton(onClick = { permissionReminder = null }) {
-                    Text("稍後再說")
+                    Text("Later")
                 }
             }
         )
@@ -1407,10 +1407,10 @@ fun ChatScreen(
     sessionPendingDelete?.let { pending ->
         AlertDialog(
             onDismissRequest = { sessionPendingDelete = null },
-            title = { Text("刪除聊天記錄") },
+            title = { Text("Delete chat") },
             text = {
                 Text(
-                    "確定要刪除「${pending.title.ifBlank { "未命名對話" }}」？此操作無法復原。"
+                    "Delete \"${pending.title.ifBlank { "Untitled chat" }}\"? This cannot be undone."
                 )
             },
             confirmButton = {
@@ -1452,13 +1452,13 @@ fun ChatScreen(
                                 }
                                 ExecutionLogStore.replaceAll(logs)
                             }
-                            Toast.makeText(context, "已刪除聊天記錄", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Chat deleted", Toast.LENGTH_SHORT).show()
                         }
                     }
-                ) { Text("刪除") }
+                ) { Text("Delete") }
             },
             dismissButton = {
-                TextButton(onClick = { sessionPendingDelete = null }) { Text("取消") }
+                TextButton(onClick = { sessionPendingDelete = null }) { Text("Cancel") }
             }
         )
     }
@@ -1477,7 +1477,7 @@ fun ChatScreen(
                     ListItem(
                         headlineContent = {
                             Text(
-                                s.title.ifBlank { "未命名對話" },
+                                s.title.ifBlank { "Untitled chat" },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -1487,18 +1487,18 @@ fun ChatScreen(
                             IconButton(
                                 onClick = {
                                     if (running) {
-                                        Toast.makeText(context, "執行中請稍候", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Please wait while running", Toast.LENGTH_SHORT).show()
                                     } else {
                                         sessionPendingDelete = s
                                     }
                                 }
                             ) {
-                                Icon(Icons.Default.Delete, contentDescription = "刪除此聊天記錄")
+                                Icon(Icons.Default.Delete, contentDescription = "Delete this chat")
                             }
                         },
                         modifier = Modifier.clickable {
                             if (running) {
-                                Toast.makeText(context, "執行中請稍候", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Please wait while running", Toast.LENGTH_SHORT).show()
                             } else {
                                 scope.launch(Dispatchers.IO) {
                                     chatRepository.activateSession(s.id)
@@ -1558,7 +1558,7 @@ private fun AssistantTypingRow(processingText: String) {
                 Spacer(modifier = Modifier.widthIn(min = Spacing.sm))
                 Column {
                     Text(
-                        text = "正在處理中…",
+                        text = "Processing...",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1837,14 +1837,14 @@ private fun MessageRow(
                 onDismissRequest = { menuExpanded = false }
             ) {
                 DropdownMenuItem(
-                    text = { Text("複製該訊息") },
+                    text = { Text("Copy message") },
                     onClick = {
                         menuExpanded = false
                         onCopy()
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("重跑") },
+                    text = { Text("Rerun") },
                     onClick = {
                         menuExpanded = false
                         onRerun()

@@ -355,7 +355,7 @@ object LocalLlmEngine {
                 "minAvailMb=$minAvailMb minTotalMb=$minTotalMb"
         )
         throw IllegalStateException(
-            "裝置記憶體不足以穩定載入此本機模型（$catalogId, model=${modelMb}MB, avail=${availMb}MB, total=${totalMb}MB, needAvail>=${minAvailMb}MB, needTotal>=${minTotalMb}MB）。請改用較小模型或先釋放記憶體。"
+            "Not enough device memory to load this local model reliably ($catalogId, model=${modelMb}MB, avail=${availMb}MB, total=${totalMb}MB, needAvail>=${minAvailMb}MB, needTotal>=${minTotalMb}MB). Try a smaller model or free up memory first."
         )
     }
 
@@ -457,15 +457,15 @@ object LocalLlmEngine {
                 val params = try {
                     prepareLocked(context, catalogId)
                 } catch (e: Exception) {
-                    val userMsg = "本機推論失敗：${e.message?.take(400) ?: e.javaClass.simpleName}"
+                    val userMsg = "Local inference failed: ${e.message?.take(400) ?: e.javaClass.simpleName}"
                     Log.e(TAG, "LocalLlmDiag prepare_failed catalogId=$catalogId userVisible=${userMsg.take(500)}", e)
                     return@withLock userMsg
                 } ?: run {
                     val msg = LocalModelCatalog.byId(catalogId).let { e ->
                         if (e == null) {
-                            "錯誤：未知的本機模型 id「$catalogId」。"
+                            "Error: unknown local model ID \"$catalogId\"."
                         } else {
-                            "錯誤：找不到 GGUF 檔案。請到設定下載「${e.label}」。"
+                            "Error: GGUF file not found. Please download \"${e.label}\" in Settings."
                         }
                     }
                     logUserVisibleOutcome(Log.WARN, "prepare_unsatisfied", catalogId, false, msg)
@@ -475,7 +475,7 @@ object LocalLlmEngine {
                 val handle = nativeHandle
                 val cfg = loadedLlamaConfig
                 if (handle == 0L || cfg == null) {
-                    val msg = "錯誤：模型載入失敗。"
+                    val msg = "Error: failed to load model."
                     Log.e(
                         TAG,
                         "LocalLlmDiag invariant_broken catalogId=$catalogId handle=$handle cfgNull=${cfg == null} " +
@@ -497,7 +497,7 @@ object LocalLlmEngine {
                         try {
                             if (isCancelled()) {
                                 Log.i(TAG, "LocalLlmDiag generate_cancelled catalogId=$catalogId phase=before_native")
-                                return@coroutineScope "已中斷。"
+                                return@coroutineScope "Stopped."
                             }
                             // nativeGenerate has repeatedly SIGSEGV on some devices;
                             // use stream API and accumulate to avoid that JNI path.
@@ -513,7 +513,7 @@ object LocalLlmEngine {
                             )
                             if (isCancelled()) {
                                 Log.i(TAG, "LocalLlmDiag generate_cancelled catalogId=$catalogId phase=after_native")
-                                "已中斷。"
+                                "Stopped."
                             } else {
                                 sb.toString().also {
                                     val elapsed = SystemClock.elapsedRealtime() - genT0
@@ -528,8 +528,8 @@ object LocalLlmEngine {
                         } catch (e: Throwable) {
                             val userMsg = when {
                                 !e.message.isNullOrBlank() ->
-                                    "本機推論失敗：${e.message!!.replace("\n", " ").take(400)}"
-                                else -> "本機推論失敗：${e.javaClass.simpleName}"
+                                    "Local inference failed: ${e.message!!.replace("\n", " ").take(400)}"
+                                else -> "Local inference failed: ${e.javaClass.simpleName}"
                             }
                             Log.e(TAG, "LocalLlmDiag generate_stream_failed catalogId=$catalogId streaming=false " +
                                 "userVisible=${userMsg.take(500)}", e)
@@ -560,15 +560,15 @@ object LocalLlmEngine {
                 val params = try {
                     prepareLocked(context, catalogId)
                 } catch (e: Exception) {
-                    val userMsg = "本機推論失敗：${e.message?.take(400) ?: e.javaClass.simpleName}"
+                    val userMsg = "Local inference failed: ${e.message?.take(400) ?: e.javaClass.simpleName}"
                     Log.e(TAG, "LocalLlmDiag prepare_failed catalogId=$catalogId userVisible=${userMsg.take(500)}", e)
                     return@withLock userMsg
                 } ?: run {
                     val msg = LocalModelCatalog.byId(catalogId).let { e ->
                         if (e == null) {
-                            "錯誤：未知的本機模型 id「$catalogId」。"
+                            "Error: unknown local model ID \"$catalogId\"."
                         } else {
-                            "錯誤：找不到 GGUF 檔案。請到設定下載「${e.label}」。"
+                            "Error: GGUF file not found. Please download \"${e.label}\" in Settings."
                         }
                     }
                     logUserVisibleOutcome(Log.WARN, "prepare_unsatisfied", catalogId, true, msg)
@@ -578,7 +578,7 @@ object LocalLlmEngine {
                 val handle = nativeHandle
                 val cfg = loadedLlamaConfig
                 if (handle == 0L || cfg == null) {
-                    val msg = "錯誤：模型載入失敗。"
+                    val msg = "Error: failed to load model."
                     Log.e(
                         TAG,
                         "LocalLlmDiag invariant_broken catalogId=$catalogId handle=$handle cfgNull=${cfg == null} " +
@@ -602,7 +602,7 @@ object LocalLlmEngine {
                         try {
                             if (isCancelled()) {
                                 Log.i(TAG, "LocalLlmDiag generate_cancelled catalogId=$catalogId phase=before_native streaming=true")
-                                return@coroutineScope "已中斷。"
+                                return@coroutineScope "Stopped."
                             }
                             LocalLlamaJni.nativeGenerateStream(
                                 handle,
@@ -631,8 +631,8 @@ object LocalLlmEngine {
                         } catch (e: Throwable) {
                             val userMsg = when {
                                 !e.message.isNullOrBlank() ->
-                                    "本機推論失敗：${e.message!!.replace("\n", " ").take(400)}"
-                                else -> "本機推論失敗：${e.javaClass.simpleName}"
+                                    "Local inference failed: ${e.message!!.replace("\n", " ").take(400)}"
+                                else -> "Local inference failed: ${e.javaClass.simpleName}"
                             }
                             Log.e(TAG, "LocalLlmDiag generate_stream_failed catalogId=$catalogId streaming=true " +
                                 "userVisible=${userMsg.take(500)}", e)

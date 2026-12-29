@@ -68,7 +68,7 @@ class ScriptExecutor(
         val service = OpenRingAccessibilityService.getInstance()
         if (needsAccessibility && service == null) {
             Log.e("OpenRing", "ScriptExecutor: AccessibilityService 未啟用，無法執行")
-            return ExecutionResult.Failure(-1, "AccessibilityService 未啟用")
+            return ExecutionResult.Failure(-1, "AccessibilityService is not enabled")
         }
 
         val appCtx = context.applicationContext
@@ -83,8 +83,8 @@ class ScriptExecutor(
                 for ((index, step) in steps.withIndex()) {
                     if (RunCancellationRegistry.isCancelled(runSessionId)) {
                         Log.w("OpenRing", "ScriptExecutor: 使用者中斷 scriptId=${script.id}")
-                        recordExecution(script, success = false, errorMessage = "使用者已中斷")
-                        return ExecutionResult.Failure(index, "使用者已中斷")
+                        recordExecution(script, success = false, errorMessage = "Stopped by user")
+                        return ExecutionResult.Failure(index, "Stopped by user")
                     }
                     Log.d("OpenRing", "ScriptExecutor: 步驟 ${index + 1}/${steps.size} type=${step.type} params=${step.params}")
                     onStepComplete?.invoke(index, step.type)
@@ -207,8 +207,8 @@ class ScriptExecutor(
                 null
             }
             "find_and_click" -> {
-                val s = service ?: return "AccessibilityService 未啟用"
-                val ae = actionExecutor ?: return "AccessibilityService 未啟用"
+                val s = service ?: return "AccessibilityService is not enabled"
+                val ae = actionExecutor ?: return "AccessibilityService is not enabled"
                 val tree = s.getViewTree() ?: return "NODE_NOT_FOUND: Cannot get view tree"
                 val text = params["text"]
                 val match = params["match"] ?: "contains"
@@ -226,8 +226,8 @@ class ScriptExecutor(
                 }
             }
             "click_node" -> {
-                val s = service ?: return "AccessibilityService 未啟用"
-                val ae = actionExecutor ?: return "AccessibilityService 未啟用"
+                val s = service ?: return "AccessibilityService is not enabled"
+                val ae = actionExecutor ?: return "AccessibilityService is not enabled"
                 val nodeId = params["nodeId"] ?: return "Missing nodeId"
                 val tree = s.getViewTree() ?: return "NODE_NOT_FOUND"
                 when (val r = ae.clickByNodeId(nodeId, tree)) {
@@ -236,7 +236,7 @@ class ScriptExecutor(
                 }
             }
             "swipe" -> {
-                val ae = actionExecutor ?: return "AccessibilityService 未啟用"
+                val ae = actionExecutor ?: return "AccessibilityService is not enabled"
                 val direction = params["direction"] ?: return "Missing direction"
                 val distance = params["distance"]?.toIntOrNull() ?: 300
                 Log.d("OpenRing", "ScriptExecutor: swipe direction=$direction distance=$distance")
@@ -246,8 +246,8 @@ class ScriptExecutor(
                 }
             }
             "long_press" -> {
-                val s = service ?: return "AccessibilityService 未啟用"
-                val ae = actionExecutor ?: return "AccessibilityService 未啟用"
+                val s = service ?: return "AccessibilityService is not enabled"
+                val ae = actionExecutor ?: return "AccessibilityService is not enabled"
                 val tree = s.getViewTree() ?: return "NODE_NOT_FOUND"
                 val nodeId = params["nodeId"]
                 val text = params["text"]
@@ -257,21 +257,21 @@ class ScriptExecutor(
                 }
             }
             "back" -> {
-                val ae = actionExecutor ?: return "AccessibilityService 未啟用"
+                val ae = actionExecutor ?: return "AccessibilityService is not enabled"
                 when (val r = ae.back()) {
                     is ActionResult.Ok -> null
                     is ActionResult.Error -> "${r.code}: ${r.message}"
                 }
             }
             "home" -> {
-                val ae = actionExecutor ?: return "AccessibilityService 未啟用"
+                val ae = actionExecutor ?: return "AccessibilityService is not enabled"
                 when (val r = ae.home()) {
                     is ActionResult.Ok -> null
                     is ActionResult.Error -> "${r.code}: ${r.message}"
                 }
             }
             "extract_text" -> {
-                val s = service ?: return "AccessibilityService 未啟用"
+                val s = service ?: return "AccessibilityService is not enabled"
                 val nodeId = params["nodeId"] ?: return "Missing nodeId"
                 val variable = params["variable"] ?: return "Missing variable"
                 val tree = s.getViewTree() ?: return "NODE_NOT_FOUND"
@@ -325,7 +325,7 @@ class ScriptExecutor(
                         appendScheduledAiToChat(script, prompt, rr.finalText)
                     } else {
                         Log.w("OpenRing", "ScriptExecutor: ai_action 標記成功但 runResult 為 null，仍寫入占位訊息")
-                        appendScheduledAiToChat(script, prompt, "（本次無法取得模型回覆）")
+                        appendScheduledAiToChat(script, prompt, "(No model reply received)")
                     }
                     null
                 }
@@ -395,9 +395,9 @@ class ScriptExecutor(
                 repo.addUserMessage(
                     sessionId,
                     "${idBase}_sched_user",
-                    "[排程：${script.name}]\n$prompt"
+                    "[Schedule: ${script.name}]\n$prompt"
                 )
-                val body = finalText.trim().ifEmpty { "（本次無文字回覆）" }
+                val body = finalText.trim().ifEmpty { "(No text reply)" }
                 repo.addModelMessage(sessionId, "${idBase}_sched_model", body)
                 repo.activateSession(sessionId)
                 ChatReloadBus.notifyMessagesChanged()
@@ -420,12 +420,12 @@ class ScriptExecutor(
                 repo.addUserMessage(
                     sessionId,
                     "${idBase}_sched_user",
-                    "[排程：${script.name}]\n$prompt"
+                    "[Schedule: ${script.name}]\n$prompt"
                 )
                 repo.addModelMessage(
                     sessionId,
                     "${idBase}_sched_model",
-                    "（排程執行失敗）$error"
+                    "(Scheduled run failed) $error"
                 )
                 repo.activateSession(sessionId)
                 ChatReloadBus.notifyMessagesChanged()
