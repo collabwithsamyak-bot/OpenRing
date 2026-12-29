@@ -48,6 +48,9 @@ fun providerFromString(provider: String): ModelProvider = when (provider.lowerca
 }
 
 val KNOWN_MODELS = listOf(
+    KnownModel(ModelProvider.GEMINI, "Gemini 3.8 Flash", "gemini-3.8-flash"),
+    KnownModel(ModelProvider.GEMINI, "Gemini 3.5 Flash-Lite", "gemini-3.5-flash-lite"),
+    KnownModel(ModelProvider.GEMINI, "Gemini 4 Hydrogen", "gemini-4-hydrogen"),
     KnownModel(ModelProvider.GEMINI, "3.1 Pro (Preview)", "gemini-3.1-pro-preview"),
     KnownModel(ModelProvider.GEMINI, "3 Flash (Preview)", "gemini-3-flash-preview"),
     KnownModel(ModelProvider.GEMINI, "3.1 Flash-Lite (Preview)", "gemini-3.1-flash-lite-preview"),

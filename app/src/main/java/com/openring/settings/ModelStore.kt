@@ -28,6 +28,7 @@ class ModelStore(context: Context) {
 
         // Default models (can be reordered/edited by user)
         val defaults = listOf(
+            ModelOption(id = UUID.randomUUID().toString(), provider = "gemini", label = "Gemini 3.8 Flash", model = "gemini-3.8-flash"),
             ModelOption(id = UUID.randomUUID().toString(), provider = "gemini", label = "2.5 Flash", model = "gemini-2.5-flash"),
             ModelOption(id = UUID.randomUUID().toString(), provider = "gemini", label = "2.5 Pro", model = "gemini-2.5-pro"),
             ModelOption(id = UUID.randomUUID().toString(), provider = "gemini", label = "2.0 Flash", model = "gemini-2.0-flash"),
